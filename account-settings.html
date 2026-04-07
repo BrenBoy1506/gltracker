@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GL Tracker Account Settings</title>
+  <link rel="stylesheet" href="/social-theme.css" />
+  <style>
+    h1 {
+      font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.8rem;
+      font-size: 1.05rem;
+    }
+
+    .row {
+      margin-bottom: 0.7rem;
+    }
+
+    .value {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .note {
+      margin-top: 0.8rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="topbar">
+      <div>
+        <div class="section-kicker">Settings</div>
+        <h1 id="page-title">Account Settings</h1>
+        <p class="muted" id="page-subtitle">View your basic profile details and update your password.</p>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="/profile" id="back-link">Back</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Basic Information</h2>
+
+        <div class="row">
+          <span class="label">Display Name</span>
+          <p class="value" id="display-name">-</p>
+        </div>
+
+        <div class="row">
+          <span class="label">Email</span>
+          <p class="value" id="email">-</p>
+        </div>
+
+        <div class="row">
+          <span class="label">Trainer</span>
+          <p class="value" id="trainer">-</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Change Password</h2>
+
+        <form id="password-form" novalidate>
+          <div class="row" id="current-password-row">
+            <span class="label">Current Password</span>
+            <input id="current-password" type="password" autocomplete="current-password" required />
+          </div>
+
+          <div class="row">
+            <span class="label">New Password</span>
+            <input id="new-password" type="password" autocomplete="new-password" minlength="6" required />
+          </div>
+
+          <div class="row" id="confirm-password-row">
+            <span class="label">Confirm New Password</span>
+            <input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required />
+          </div>
+
+          <button class="btn" type="submit" id="save-btn">Update Password</button>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+        </form>
+
+        <p class="note" id="read-only-note" hidden>You can view assigned client account settings here.</p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const storedEmail = sessionStorage.getItem("simExpertUserEmail") || "";
+    const params = new URLSearchParams(window.location.search);
+    const targetEmail = String(params.get("email") || "").trim().toLowerCase();
+
+    if (!storedEmail) {
+      window.location.href = "/";
+    }
+
+    const profileEls = {
+      displayName: document.getElementById("display-name"),
+      email: document.getElementById("email"),
+      trainer: document.getElementById("trainer")
+    };
+
+    const form = document.getElementById("password-form");
+    const statusEl = document.getElementById("status");
+    const saveBtn = document.getElementById("save-btn");
+    const readOnlyNoteEl = document.getElementById("read-only-note");
+    const pageTitleEl = document.getElementById("page-title");
+    const pageSubtitleEl = document.getElementById("page-subtitle");
+    const backLinkEl = document.getElementById("back-link");
+    let canChangePassword = true;
+
+    function setStatus(message, type) {
+      statusEl.textContent = message;
+      statusEl.className = "status" + (type ? " " + type : "");
+    }
+
+    function applyMode(payload) {
+      const isSelf = Boolean(payload?.isSelf);
+      canChangePassword = Boolean(payload?.canChangePassword);
+      const isTrainerViewingClient = !isSelf;
+      
+      pageTitleEl.textContent = isSelf ? "Account Settings" : "Client Account Settings";
+      pageSubtitleEl.textContent = isSelf
+        ? "View your basic profile details and update your password."
+        : "View and manage this client's account settings.";
+      backLinkEl.href = isSelf
+        ? "/profile"
+        : "/client-profile?email=" + encodeURIComponent(payload?.email || targetEmail || "");
+      
+      if (isTrainerViewingClient) {
+        // Trainer viewing client: show form but hide current password field
+        document.getElementById("current-password-row").hidden = true;
+        document.getElementById("confirm-password-row").hidden = true;
+        saveBtn.textContent = "Set Client Password";
+        form.hidden = false;
+        readOnlyNoteEl.hidden = true;
+      } else {
+        // User viewing own account: show full form or hide based on canChangePassword
+        document.getElementById("current-password-row").hidden = false;
+        document.getElementById("confirm-password-row").hidden = false;
+        saveBtn.textContent = "Update Password";
+        form.hidden = !canChangePassword;
+        readOnlyNoteEl.hidden = canChangePassword;
+      }
+    }
+
+    async function loadProfile() {
+      try {
+        const endpoint = "/api/account-settings-profile" + (targetEmail ? "?email=" + encodeURIComponent(targetEmail) : "");
+        const response = await fetch(endpoint, { cache: "no-store" });
+        const payload = await response.json();
+
+        if (response.status === 401) {
+          window.location.href = "/";
+          return;
+        }
+
+        if (response.status === 403) {
+          window.location.href = "/home";
+          return;
+        }
+
+        if (!response.ok) {
+          setStatus(payload.message || "Unable to load profile.", "error");
+          return;
+        }
+
+        applyMode(payload);
+        profileEls.displayName.textContent = payload.displayName || "-";
+        profileEls.email.textContent = payload.email || storedEmail;
+        profileEls.trainer.textContent = payload.trainerName || "-";
+
+        sessionStorage.setItem("simExpertDisplayName", payload.displayName || "User");
+        sessionStorage.setItem("simExpertUserRank", payload.rank || "Unassigned");
+      } catch (error) {
+        setStatus("Unable to load profile data.", "error");
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const currentPassword = document.getElementById("current-password").value;
+      const newPassword = document.getElementById("new-password").value;
+      const confirmPassword = document.getElementById("confirm-password").value;
+      const currentPasswordRow = document.getElementById("current-password-row");
+      const isSelf = currentPasswordRow.hidden === false;
+
+      if (isSelf) {
+        // Self password change - requires current password
+        if (!currentPassword || !newPassword || !confirmPassword) {
+          setStatus("All password fields are required.", "error");
+          return;
+        }
+
+        if (newPassword.length < 6) {
+          setStatus("New password must be at least 6 characters.", "error");
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          setStatus("New passwords do not match.", "error");
+          return;
+        }
+      } else {
+        // Trainer changing client password - only new password needed
+        if (!newPassword) {
+          setStatus("New password is required.", "error");
+          return;
+        }
+
+        if (newPassword.length < 6) {
+          setStatus("New password must be at least 6 characters.", "error");
+          return;
+        }
+      }
+
+      saveBtn.disabled = true;
+      setStatus("Updating password...", "");
+
+      try {
+        let endpoint = "/api/change-password";
+        let body = { newPassword };
+
+        if (isSelf) {
+          body.currentPassword = currentPassword;
+        } else {
+          endpoint = "/api/trainer/client/change-password";
+          body.email = targetEmail;
+        }
+
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        const payload = await response.json();
+
+        if (!response.ok) {
+          setStatus(payload.message || "Unable to update password.", "error");
+          return;
+        }
+
+        setStatus(payload.message || "Password updated successfully.", "success");
+        form.reset();
+        loadProfile();
+      } catch (error) {
+        setStatus("Server connection failed.", "error");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>

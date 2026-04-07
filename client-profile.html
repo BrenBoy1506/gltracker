@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile</title>
+  <link rel="stylesheet" href="/social-theme.css" />
+  <style>
+    .top-actions {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 1.35rem;
+      background: linear-gradient(180deg, #fffefe, #fff1f1);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .profile-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.95);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      background: linear-gradient(145deg, var(--accent), #ff8f8f);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(217, 58, 58, 0.18);
+    }
+
+    .meta {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.45rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-top: 0;
+      position: relative;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 0.85rem;
+      background: linear-gradient(180deg, #fffefe, var(--surface-soft));
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .meal-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.8rem;
+    }
+
+    .meal-item {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 0.85rem;
+      background: linear-gradient(180deg, #fffefe, var(--surface-soft));
+      display: grid;
+      gap: 0.35rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .meal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .meal-cal {
+      font-weight: 800;
+      color: var(--accent-strong);
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card top">
+      <div>
+        <div class="section-kicker">Profile Feed</div>
+        <h1 id="page-title">Profile</h1>
+        <p class="muted" id="page-subtitle">Profile highlights and full meal history.</p>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="/account-settings" id="settings-link">Account Settings</a>
+        <a class="btn" href="/home" id="back-link">Back</a>
+      </div>
+    </section>
+
+    <section class="card hero">
+      <div class="profile-row">
+        <div class="avatar" id="avatar">CL</div>
+        <div>
+          <h2 id="display-name">-</h2>
+          <div class="meta">
+            <span class="pill" id="trainer-pill">Trainer: -</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <article class="stat">
+          <strong id="meal-count">0</strong>
+          <span>Total Meals Tracked</span>
+        </article>
+        <article class="stat">
+          <strong id="total-calories">0</strong>
+          <span>Total Calories Logged</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Meal Feed</h3>
+      <p class="muted" id="meal-feed-subtitle">All tracked meals from newest to oldest.</p>
+      <div class="filter-row" role="group" aria-label="Meal range filters">
+        <button class="filter-btn active" type="button" data-range="day">Day</button>
+        <button class="filter-btn" type="button" data-range="week">Week</button>
+        <button class="filter-btn" type="button" data-range="month">Month</button>
+      </div>
+      <ul class="meal-list" id="meal-list"></ul>
+      <p class="status" id="status" aria-live="polite" style="margin-top: 0.8rem;"></p>
+    </section>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const mealListEl = document.getElementById("meal-list");
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+    let allMeals = [];
+    let currentRange = "day";
+
+    function setStatus(message, isError) {
+      statusEl.textContent = message || "";
+      statusEl.style.color = isError ? "#ff9a9a" : "#cbbedd";
+    }
+
+    function initialsFromName(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) {
+        return "CL";
+      }
+      if (parts.length === 1) {
+        return parts[0].slice(0, 2).toUpperCase();
+      }
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function formatDateTime(value) {
+      const date = new Date(value || "");
+      if (Number.isNaN(date.getTime())) {
+        return "";
+      }
+      return date.toLocaleString();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const email = (params.get("email") || "").trim().toLowerCase();
+    const isSelfProfile = !email;
+
+    function parseMealTime(meal) {
+      const source = meal && (meal.createdAt || meal.date);
+      const parsed = new Date(source || "");
+      if (!Number.isNaN(parsed.getTime())) {
+        return parsed;
+      }
+
+      const dateOnly = String(meal?.date || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateOnly)) {
+        return new Date(dateOnly + "T00:00:00");
+      }
+
+      return null;
+    }
+
+    function getRangeThreshold(range) {
+      const now = new Date();
+      const threshold = new Date(now);
+
+      if (range === "day") {
+        threshold.setDate(now.getDate() - 1);
+        return threshold;
+      }
+
+      if (range === "week") {
+        threshold.setDate(now.getDate() - 7);
+        return threshold;
+      }
+
+      threshold.setDate(now.getDate() - 30);
+      return threshold;
+    }
+
+    function getFilteredMeals() {
+      const threshold = getRangeThreshold(currentRange);
+      return allMeals.filter((meal) => {
+        const mealTime = parseMealTime(meal);
+        if (!mealTime) {
+          return false;
+        }
+        return mealTime >= threshold;
+      });
+    }
+
+    function setActiveRange(range) {
+      currentRange = range;
+      filterButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.range === range);
+      });
+      const filtered = getFilteredMeals();
+      renderMeals(filtered);
+      setStatus("Showing " + filtered.length + " meals for the selected range.", false);
+    }
+
+    function renderMeals(meals) {
+      const items = Array.isArray(meals) ? meals : [];
+      mealListEl.innerHTML = "";
+
+      if (items.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = isSelfProfile
+          ? "You have not logged any meals yet."
+          : "This client has not logged any meals yet.";
+        mealListEl.appendChild(empty);
+        return;
+      }
+
+      items.forEach((meal) => {
+        const item = document.createElement("li");
+        item.className = "meal-item";
+
+        const top = document.createElement("div");
+        top.className = "meal-top";
+
+        const title = document.createElement("strong");
+        title.textContent = meal.food || "Meal";
+
+        const cal = document.createElement("span");
+        cal.className = "meal-cal";
+        cal.textContent = String(meal.calories || 0) + " cal";
+
+        top.appendChild(title);
+        top.appendChild(cal);
+
+        const dateLine = document.createElement("p");
+        dateLine.className = "muted";
+        dateLine.textContent = "Date: " + (meal.date || "-") + (meal.createdAt ? " | Logged: " + formatDateTime(meal.createdAt) : "");
+
+        item.appendChild(top);
+        item.appendChild(dateLine);
+
+        if (meal.notes) {
+          const note = document.createElement("p");
+          note.className = "muted";
+          note.textContent = meal.notes;
+          item.appendChild(note);
+        }
+
+        mealListEl.appendChild(item);
+      });
+    }
+
+    function applyPageMode() {
+      document.getElementById("page-title").textContent = isSelfProfile ? "My Profile" : "Client Profile";
+      document.getElementById("page-subtitle").textContent = isSelfProfile
+        ? "Your profile highlights and full meal history."
+        : "Trainer view with profile highlights and full meal history.";
+      document.getElementById("meal-feed-subtitle").textContent = isSelfProfile
+        ? "Your tracked meals from newest to oldest."
+        : "All tracked meals from newest to oldest.";
+      document.getElementById("settings-link").href = isSelfProfile
+        ? "/account-settings"
+        : "/account-settings?email=" + encodeURIComponent(email);
+      document.getElementById("back-link").href = isSelfProfile ? "/home" : "/clients";
+    }
+
+    async function loadProfilePage() {
+      try {
+        const endpoint = isSelfProfile
+          ? "/api/profile/details"
+          : "/api/trainer/client-profile?email=" + encodeURIComponent(email);
+        const response = await fetch(endpoint, { cache: "no-store" });
+        const payload = await response.json();
+
+        if (response.status === 401) {
+          window.location.href = "/";
+          return;
+        }
+
+        if (response.status === 403) {
+          window.location.href = isSelfProfile ? "/home" : "/clients";
+          return;
+        }
+
+        if (!response.ok) {
+          setStatus(payload.message || "Unable to load profile.", true);
+          return;
+        }
+
+        const displayName = payload.displayName || "-";
+        const meals = Array.isArray(payload.meals) ? payload.meals : [];
+        allMeals = meals;
+
+        document.getElementById("display-name").textContent = displayName;
+        document.getElementById("avatar").textContent = initialsFromName(displayName);
+        document.getElementById("trainer-pill").textContent = "Trainer: " + (payload.trainerName || "-");
+
+        document.getElementById("meal-count").textContent = String(payload.mealCount || meals.length || 0);
+        document.getElementById("total-calories").textContent = String(payload.totalTrackedCalories || 0);
+
+        setActiveRange(currentRange);
+      } catch (error) {
+        setStatus("Unable to load profile.", true);
+      }
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setActiveRange(button.dataset.range || "day");
+      });
+    });
+
+    applyPageMode();
+    loadProfilePage();
+  </script>
+</body>
+</html>

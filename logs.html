@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GL Tracker Logs</title>
+  <link rel="stylesheet" href="/social-theme.css" />
+  <style>
+    .logs-list {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .logs-toolbar {
+      display: grid;
+      gap: 0.45rem;
+      min-width: min(100%, 380px);
+    }
+
+    .log-item {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 0.95rem;
+      background: linear-gradient(180deg, #fffefe, var(--surface-soft));
+      display: grid;
+      gap: 0.55rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .log-action {
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="card">
+      <div class="top-row">
+        <div>
+          <div class="brand">GL Tracker</div>
+          <h1>Logs</h1>
+          <p class="subtitle">A moderation-style event feed showing major actions across the platform in chronological order.</p>
+        </div>
+        <a class="btn" href="/home">Back</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="logs-head">
+        <div>
+          <h2 id="logs-title">Site Logs</h2>
+          <p class="meta" id="logs-meta">Loading logs...</p>
+        </div>
+        <div class="logs-toolbar">
+          <label class="search-label" for="logs-search">Search Logs</label>
+          <input
+            class="search-input"
+            id="logs-search"
+            type="search"
+            placeholder="Search name or event"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+      <ul class="logs-list" id="logs-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    const storedEmail = sessionStorage.getItem("simExpertUserEmail") || "";
+    const storedRank = sessionStorage.getItem("simExpertUserRank") || "";
+    if (!storedEmail) {
+      window.location.href = "/";
+    }
+
+    const normalizedRank = String(storedRank || "").trim().toLowerCase();
+    const canViewLogs = normalizedRank === "admin" || normalizedRank === "developer";
+    if (!canViewLogs) {
+      window.location.href = "/home";
+    }
+
+    const logsListEl = document.getElementById("logs-list");
+    const logsTitleEl = document.getElementById("logs-title");
+    const logsMetaEl = document.getElementById("logs-meta");
+    const logsSearchEl = document.getElementById("logs-search");
+    let allLogs = [];
+
+    function forceLogoutToLogin() {
+      sessionStorage.removeItem("simExpertUserEmail");
+      sessionStorage.removeItem("simExpertDisplayName");
+      sessionStorage.removeItem("simExpertUserRank");
+      window.location.href = "/";
+    }
+
+    async function parseJson(response) {
+      try {
+        return await response.json();
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function formatDate(value) {
+      if (!value) {
+        return "";
+      }
+
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return "";
+      }
+
+      return date.toLocaleString();
+    }
+
+    function toDisplayName(email) {
+      const localPart = String(email || "").split("@")[0] || "";
+      const parts = localPart.split(/[._-]+/).filter(Boolean);
+
+      if (parts.length === 0) {
+        return String(email || "");
+      }
+
+      return parts
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+        .join(" ");
+    }
+
+    function getFilteredLogs() {
+      const terms = String(logsSearchEl.value || "")
+        .split(",")
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean);
+
+      if (terms.length === 0) {
+        return allLogs;
+      }
+
+      return allLogs.filter((item) => {
+        const action = String(item.action || "").toLowerCase();
+        const actorEmail = String(item.actorEmail || "System").toLowerCase();
+        const actorName = toDisplayName(item.actorEmail || "System").toLowerCase();
+        return terms.every((term) => {
+          return action.includes(term) || actorEmail.includes(term) || actorName.includes(term);
+        });
+      });
+    }
+
+    function renderLogs(items) {
+      const logs = Array.isArray(items) ? items : [];
+      logsListEl.innerHTML = "";
+      logsTitleEl.textContent = "Site Logs (" + logs.length + ")";
+      const isFiltered = Boolean(String(logsSearchEl.value || "").trim());
+      if (logs.length === 0) {
+        logsMetaEl.textContent = isFiltered
+          ? "No logs match the current search."
+          : "No major actions have been recorded yet.";
+      } else {
+        logsMetaEl.textContent = isFiltered
+          ? "Showing " + logs.length + " matching log entries."
+          : "Showing the most recent major actions first.";
+      }
+
+      if (logs.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = isFiltered
+          ? "No logs match the current search."
+          : "No major actions have been recorded yet.";
+        logsListEl.appendChild(empty);
+        return;
+      }
+
+      logs.forEach((item) => {
+        const entry = document.createElement("li");
+        entry.className = "log-item";
+
+        const action = document.createElement("h2");
+        action.className = "log-action";
+        action.textContent = item.action || "Action";
+
+        const meta = document.createElement("div");
+        meta.className = "log-meta";
+
+        const actor = document.createElement("span");
+        actor.className = "pill";
+        actor.textContent = item.actorEmail || "System";
+
+        const when = document.createElement("span");
+        when.className = "pill";
+        when.textContent = formatDate(item.timestamp) || "Unknown time";
+
+        meta.appendChild(actor);
+        meta.appendChild(when);
+
+        entry.appendChild(action);
+        entry.appendChild(meta);
+
+        if (item.targetType || item.targetName) {
+          const target = document.createElement("p");
+          target.className = "detail";
+          target.textContent = (item.targetType ? item.targetType + ": " : "") + (item.targetName || "");
+          entry.appendChild(target);
+        }
+
+        if (item.details) {
+          const details = document.createElement("p");
+          details.className = "detail";
+          details.textContent = item.details;
+          entry.appendChild(details);
+        }
+
+        logsListEl.appendChild(entry);
+      });
+    }
+
+    function applySearch() {
+      renderLogs(getFilteredLogs());
+    }
+
+    async function loadLogs() {
+      try {
+        const response = await fetch("/api/logs", { cache: "no-store" });
+        const payload = await parseJson(response);
+
+        if (response.status === 401 || response.status === 403) {
+          forceLogoutToLogin();
+          return;
+        }
+
+        if (!response.ok) {
+          logsMetaEl.textContent = payload.message || "Unable to load logs.";
+          logsListEl.innerHTML = "<li class=\"empty\">Unable to load logs.</li>";
+          return;
+        }
+
+        allLogs = Array.isArray(payload.items) ? payload.items : [];
+        applySearch();
+      } catch (error) {
+        logsMetaEl.textContent = "Unable to load logs.";
+        logsListEl.innerHTML = "<li class=\"empty\">Unable to reach server.</li>";
+      }
+    }
+
+    logsSearchEl.addEventListener("input", applySearch);
+
+    loadLogs();
+  </script>
+</body>
+</html>

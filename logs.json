@@ -1,0 +1,578 @@
+[
+  {
+    "id": "974efd724c2183057ea47c3dda36a4d4dca04142790cc20e",
+    "action": "Logged out",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-07T00:12:24.533Z"
+  },
+  {
+    "id": "5faf7697d57eee5de80448cda55e7e84c65d61750bf91048",
+    "action": "Logged in",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-07T00:11:27.727Z"
+  },
+  {
+    "id": "6bc577a6f76509abc0a37c75b64243f9db984a6da599492c",
+    "action": "Added calorie entry",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Calories",
+    "targetName": "Beef Pockets",
+    "details": "1100 calories on 2026-04-07",
+    "timestamp": "2026-04-07T00:07:44.391Z"
+  },
+  {
+    "id": "42bb8f802b4a5dc3b624d477271a87c32939099abf171cbc",
+    "action": "Deleted calorie entry",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Calories",
+    "targetName": "Beef Pockets",
+    "details": "1100 calories on 2026-04-07",
+    "timestamp": "2026-04-07T00:07:13.552Z"
+  },
+  {
+    "id": "9b55379ff3bc493d232cec82e161324ae14f3f248d73ce12",
+    "action": "Added calorie entry",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Calories",
+    "targetName": "Beef Pockets",
+    "details": "1100 calories on 2026-04-07",
+    "timestamp": "2026-04-07T00:07:03.385Z"
+  },
+  {
+    "id": "23af38340060634bd0d3eda88ced6feadaa0b61b28119f8a",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-07T00:04:27.923Z"
+  },
+  {
+    "id": "b602ab7ffdab85ffe566435ab0928beb44b81d2b8cb030b0",
+    "action": "Logged in",
+    "actorEmail": "liam.lloyd@goodlifefitness.com",
+    "targetType": "Session",
+    "targetName": "liam.lloyd@goodlifefitness.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-07T00:01:18.140Z"
+  },
+  {
+    "id": "fbc26bde5c56b7db935245987a6bf3e39706b8b92087cb3b",
+    "action": "Added calorie entry",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Calories",
+    "targetName": "Shepherds pie",
+    "details": "620 calories on 2026-04-06",
+    "timestamp": "2026-04-06T22:08:48.004Z"
+  },
+  {
+    "id": "d7874225efef19cf702bc9d5b292e6638a009d074deb1672",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-06T22:08:30.773Z"
+  },
+  {
+    "id": "550f8a9e1fb92df8171219a8d5cdcaecb1589ee07f564135",
+    "action": "Changed password",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "User",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "Password updated.",
+    "timestamp": "2026-04-06T22:07:41.933Z"
+  },
+  {
+    "id": "978c930eaa0200cf7ad16d180d96c64c65f82baf7e0924d8",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-06T22:07:29.567Z"
+  },
+  {
+    "id": "cf7f467f06f03e93686f5ab9deb64933d3794d02e390e888",
+    "action": "Logged out",
+    "actorEmail": "liam.lloyd@goodlifefitness.com",
+    "targetType": "Session",
+    "targetName": "liam.lloyd@goodlifefitness.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-06T22:07:25.256Z"
+  },
+  {
+    "id": "437049b5be6fef9eb9a39c31582ebff172d6c874656aba87",
+    "action": "Created client",
+    "actorEmail": "liam.lloyd@goodlifefitness.com",
+    "targetType": "User",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "Trainer created client with profile metrics.",
+    "timestamp": "2026-04-06T22:07:18.636Z"
+  },
+  {
+    "id": "068020b4fb488f2be89e1fb57c7343cd9febcc995a4369e0",
+    "action": "Deleted client",
+    "actorEmail": "liam.lloyd@goodlifefitness.com",
+    "targetType": "User",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "Trainer removed client account and tracked meal history.",
+    "timestamp": "2026-04-06T22:06:55.503Z"
+  },
+  {
+    "id": "fc3811af902ecd02b170a0d5e30cd6de2a4e6c52f153c275",
+    "action": "Logged in",
+    "actorEmail": "liam.lloyd@goodlifefitness.com",
+    "targetType": "Session",
+    "targetName": "liam.lloyd@goodlifefitness.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-06T22:06:48.685Z"
+  },
+  {
+    "id": "03df4621ffafb923c366dc2b6c73ad6f604fb3d2e4ef7621",
+    "action": "Logged out",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-06T22:06:38.457Z"
+  },
+  {
+    "id": "84d3d9ab5c41b59a4c8897fd999dd7c0aac458c71febf7b5",
+    "action": "Deleted calorie entry",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Calories",
+    "targetName": "Shepherds pie",
+    "details": "620 calories on 2026-04-06",
+    "timestamp": "2026-04-06T22:06:36.506Z"
+  },
+  {
+    "id": "1ab6a74ab98971a520b2c4145c359b57e4c0b0051d038194",
+    "action": "Added calorie entry",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Calories",
+    "targetName": "Shepherds pie",
+    "details": "620 calories on 2026-04-06",
+    "timestamp": "2026-04-06T22:06:09.893Z"
+  },
+  {
+    "id": "392deb741e614cea39a018c859227c9307016537f41f8795",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-06T22:05:47.249Z"
+  },
+  {
+    "id": "a30e5cffd596e8a722c8c0d4cc389cdaf06a60340b395d9e",
+    "action": "Logged out",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-06T22:05:35.744Z"
+  },
+  {
+    "id": "c2f7e6e9ffd118162086a3d2e045e31f491883078dfaf5a8",
+    "action": "Created user",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "User",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "Assigned rank: User; trainer: liam.lloyd@goodlifefitness.com",
+    "timestamp": "2026-04-06T22:05:30.076Z"
+  },
+  {
+    "id": "dfd4fdb33a66211182567b587d875bfea6488fc897d82225",
+    "action": "Deleted user",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "User",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User removed from the system.",
+    "timestamp": "2026-04-06T22:04:48.255Z"
+  },
+  {
+    "id": "6a07de40ecdae2f9affbc4a994a9851cefb2855b78b2a4d7",
+    "action": "Created user",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "User",
+    "targetName": "liam.lloyd@goodlifefitness.com",
+    "details": "Assigned rank: Trainer; trainer: None",
+    "timestamp": "2026-04-06T22:04:43.463Z"
+  },
+  {
+    "id": "eb144c2aa93c590dbdb67c82f24982a4ec828e3049e2432a",
+    "action": "Deleted user",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "User",
+    "targetName": "test@test.com",
+    "details": "User removed from the system.",
+    "timestamp": "2026-04-06T22:03:41.446Z"
+  },
+  {
+    "id": "5d3f2ef8e169d20b96ae8235db23dbb43dbc9d47eaa23ad0",
+    "action": "Logged in",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-06T22:03:34.283Z"
+  },
+  {
+    "id": "77465e0c39b003470d3bb5f7ef898c401dc4b435e71d1ee3",
+    "action": "Logged out",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-06T22:03:32.192Z"
+  },
+  {
+    "id": "5ec1d9ae2f3fc07a397381a9f651817349eece9fde6075c1",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-06T22:03:24.895Z"
+  },
+  {
+    "id": "5099ac6b40adbcaa4e4068fc5e2a231aa97ca9490a1980c1",
+    "action": "Deleted calorie entry",
+    "actorEmail": "test@test.com",
+    "targetType": "Calories",
+    "targetName": "aaa",
+    "details": "1222 calories on 2026-04-02",
+    "timestamp": "2026-04-02T23:59:14.401Z"
+  },
+  {
+    "id": "c3be66c0b7f36640da20c92fa4ece8ccbfa228c2a816686c",
+    "action": "Added calorie entry",
+    "actorEmail": "test@test.com",
+    "targetType": "Calories",
+    "targetName": "aaa",
+    "details": "1222 calories on 2026-04-02",
+    "timestamp": "2026-04-02T23:59:12.681Z"
+  },
+  {
+    "id": "f2e877c15eebd09c3d5c8d1969cd45f13ddfc90728b4ea18",
+    "action": "Logged in",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:56:47.722Z"
+  },
+  {
+    "id": "095538d28a9612bdd3652ad703082e21269818521844714a",
+    "action": "Logged in",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:51:55.328Z"
+  },
+  {
+    "id": "dd5301b293a6f7fb58f4d20e77218687bbedad22e9ce3737",
+    "action": "Logged out",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-02T23:51:50.574Z"
+  },
+  {
+    "id": "a1b48029c08e25caa49c72abb45da4af2ce6d367643704c7",
+    "action": "Logged in",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:51:47.396Z"
+  },
+  {
+    "id": "e4791f42ad89fdf9e111a5facd6a4b18598c26e83c3d09e5",
+    "action": "Logged out",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-02T23:49:55.979Z"
+  },
+  {
+    "id": "c6cc3a75a3b4fcb955c02db10ebbb210d9d6d38943aa218e",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:33:51.437Z"
+  },
+  {
+    "id": "d50aa445b4eb624d7d130886a1ebc181211e50b27db7fe4e",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:27:18.533Z"
+  },
+  {
+    "id": "8e1946c32fce65d8141e3ac52efb19a910c722a7a80dedcd",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:24:18.648Z"
+  },
+  {
+    "id": "c2ef3b9096b5d9b315e27c9fb81834d19cc8a60db8beaa6a",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:21:55.904Z"
+  },
+  {
+    "id": "fc30759a2b12973b9a118b803b0901e6c4226b492106e130",
+    "action": "Deleted client",
+    "actorEmail": "test@test.com",
+    "targetType": "User",
+    "targetName": "client@client.com",
+    "details": "Trainer removed client account and tracked meal history.",
+    "timestamp": "2026-04-02T23:18:37.374Z"
+  },
+  {
+    "id": "34edaec857d891e832a0fc93f99ee21d18d79dd683c2424f",
+    "action": "Logged in",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:18:21.192Z"
+  },
+  {
+    "id": "4b3141164e5564a9af3daf13daa3a315979ce97b53a5d050",
+    "action": "Logged out",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-02T23:18:16.300Z"
+  },
+  {
+    "id": "dd1b5cc7e17aee30ba4e006d6487a584972ce2ef163c4b6e",
+    "action": "Added calorie entry",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Calories",
+    "targetName": "Flickin",
+    "details": "300 calories on 2026-04-02",
+    "timestamp": "2026-04-02T23:18:14.386Z"
+  },
+  {
+    "id": "c79406619cc4cffa508681dcb7cddb9fb112404ed06f40bf",
+    "action": "Logged in",
+    "actorEmail": "brenboy1506@gmail.com",
+    "targetType": "Session",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:17:50.414Z"
+  },
+  {
+    "id": "ce5474f785369b765939105996cc72f0325fc9cdc7b5f192",
+    "action": "Logged out",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-02T23:17:42.372Z"
+  },
+  {
+    "id": "01ed120bdd25b393636f21dce5644a200cc9beb8bfbd7c08",
+    "action": "Created client",
+    "actorEmail": "test@test.com",
+    "targetType": "User",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "Trainer created client with profile metrics.",
+    "timestamp": "2026-04-02T23:17:37.896Z"
+  },
+  {
+    "id": "4c11f04b88fc90153730e693b0d687447bc2425059116eba",
+    "action": "Deleted client",
+    "actorEmail": "test@test.com",
+    "targetType": "User",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "Trainer removed client account and tracked meal history.",
+    "timestamp": "2026-04-02T23:17:14.410Z"
+  },
+  {
+    "id": "4b2246b0b66267b91100a7f69458defe226d7373a258af75",
+    "action": "Logged in",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:17:10.612Z"
+  },
+  {
+    "id": "8f25a7966a07c61076ee941ed211497b955dfc1cb3ab7d63",
+    "action": "Created client",
+    "actorEmail": "test@test.com",
+    "targetType": "User",
+    "targetName": "brenboy1506@gmail.com",
+    "details": "Trainer created client with profile metrics.",
+    "timestamp": "2026-04-02T23:09:42.868Z"
+  },
+  {
+    "id": "bcdecff24ba747b3b440bf94262e9f02c67df898c60b56f5",
+    "action": "Logged in",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:08:49.427Z"
+  },
+  {
+    "id": "62baa56a6ad54ac5bbbded31f5f11781f31201faffb562da",
+    "action": "Logged in",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:04:58.816Z"
+  },
+  {
+    "id": "e6aea1063e0f68b2114b2ad5bea40a5134dfc6b3f9632fa1",
+    "action": "Logged in",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T23:00:54.754Z"
+  },
+  {
+    "id": "2b79b099ba48ae4b69d9f6ec917bc8585be6b02613d4f1b8",
+    "action": "Logged in",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T22:58:24.755Z"
+  },
+  {
+    "id": "1c830f03e3753fc18d2b92684dd6e86fe2bf407a7f9c876e",
+    "action": "Logged out",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-02T22:58:18.604Z"
+  },
+  {
+    "id": "bbbc6a367e6ab361b0d668203783c79278f9927a90416d4e",
+    "action": "Logged in",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T22:58:15.030Z"
+  },
+  {
+    "id": "40ce17814c4debe9ef9b8ff5c27cd090fe99b8f2a0163a14",
+    "action": "Logged in",
+    "actorEmail": "test@test.com",
+    "targetType": "Session",
+    "targetName": "test@test.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T22:54:02.244Z"
+  },
+  {
+    "id": "95b05529f5993fc35ec7b94b147620c6e1a6136bb24d6714",
+    "action": "Logged out",
+    "actorEmail": "client@client.com",
+    "targetType": "Session",
+    "targetName": "client@client.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-02T22:53:56.685Z"
+  },
+  {
+    "id": "1c91a239983def472cc3b89f83791920816e3c40bbd5c28b",
+    "action": "Added calorie entry",
+    "actorEmail": "client@client.com",
+    "targetType": "Calories",
+    "targetName": "Chicken",
+    "details": "300 calories on 2026-04-02",
+    "timestamp": "2026-04-02T22:53:53.490Z"
+  },
+  {
+    "id": "6d2a0d2ea6552fd3685f704b409a5469fbfee3217bc5a531",
+    "action": "Logged in",
+    "actorEmail": "client@client.com",
+    "targetType": "Session",
+    "targetName": "client@client.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T22:53:41.829Z"
+  },
+  {
+    "id": "6c36d27e05c843a4b83ec69a9ec8c2f71fe3c02e4a74dcd5",
+    "action": "Logged out",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed out.",
+    "timestamp": "2026-04-02T22:53:35.481Z"
+  },
+  {
+    "id": "602ce389a4a536976700751e862aec7bdc48661b5c9cb736",
+    "action": "Created user",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "User",
+    "targetName": "client@client.com",
+    "details": "Assigned rank: User; trainer: test@test.com",
+    "timestamp": "2026-04-02T22:53:30.283Z"
+  },
+  {
+    "id": "fbe96d7bb4747023f006774062cc11550e56b7ae282d1053",
+    "action": "Created user",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "User",
+    "targetName": "test@test.com",
+    "details": "Assigned rank: Trainer; trainer: None",
+    "timestamp": "2026-04-02T22:52:57.093Z"
+  },
+  {
+    "id": "3cd511f2221efaba8276298111b5621c353ffe80ae403bfa",
+    "action": "Added calorie entry",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Calories",
+    "targetName": "Chicken",
+    "details": "400 calories on 2026-04-02",
+    "timestamp": "2026-04-02T22:50:31.104Z"
+  },
+  {
+    "id": "931d6de6d89a8085e271395f129531682238a5c5d4430019",
+    "action": "Logged in",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T22:50:21.827Z"
+  },
+  {
+    "id": "f0177800e19dd690f66014a40a04d529e12f51b40b91a351",
+    "action": "Logged in",
+    "actorEmail": "brenden.reynolds@visualcomponents.com",
+    "targetType": "Session",
+    "targetName": "brenden.reynolds@visualcomponents.com",
+    "details": "User signed in.",
+    "timestamp": "2026-04-02T22:46:58.978Z"
+  }
+]

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GL Tracker Admin</title>
+  <link rel="stylesheet" href="/social-theme.css" />
+  <style>
+    .hero {
+      background: linear-gradient(180deg, #fffefe, #fff0f0);
+    }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.1rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.4rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .users-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .user-count {
+      font-size: 0.92rem;
+      margin: 0;
+    }
+
+    .user-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .user-item {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fffefe, var(--surface-soft));
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 0.8rem;
+    }
+
+    .user-main {
+      display: grid;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .user-email {
+      margin: 0;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .user-name {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .user-meta {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .self-pill {
+      color: var(--ok);
+    }
+
+    @media (max-width: 700px) {
+      .user-item {
+        grid-template-columns: 1fr;
+      }
+
+      .delete-btn {
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 0.9rem;
+      }
+
+      .hero,
+      .card {
+        padding: 1rem;
+      }
+
+      .user-item {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Admin</p>
+        <h1>User Administration</h1>
+        <p class="meta">Manage your member network with a cleaner social-style moderation view for coaches, clients, and admins.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn" type="button" onclick="window.location.href='/logs'">Logs</button>
+        <button class="btn" type="button" onclick="window.location.href='/home'">Back</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Add User</h2>
+        <form id="create-user-form" novalidate>
+          <div class="field">
+            <label for="display-name">Full Name</label>
+            <input id="display-name" name="displayName" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" required />
+          </div>
+          <div class="field">
+            <label for="trainer">Trainer</label>
+            <select id="trainer" name="trainer">
+              <option value="">No trainer selected</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rank">Rank</label>
+            <select id="rank" name="rank" required>
+              <option value="User" selected>User</option>
+              <option value="Trainer">Trainer</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <button class="submit-btn" type="submit" id="create-user-btn">Add User</button>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="users-head">
+          <div>
+            <h2>Current Users</h2>
+            <p class="user-count" id="user-count">Loading users...</p>
+          </div>
+        </div>
+        <ul class="user-list" id="user-list"></ul>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const storedEmail = sessionStorage.getItem("simExpertUserEmail") || "";
+    const storedRank = sessionStorage.getItem("simExpertUserRank") || "";
+    const normalizedStoredRank = String(storedRank).trim().toLowerCase();
+    const isTrainerOnly = normalizedStoredRank === "trainer" || normalizedStoredRank === "lead" || normalizedStoredRank === "sim lead" || normalizedStoredRank === "sim expert";
+
+    if (!storedEmail || (normalizedStoredRank !== "admin" && normalizedStoredRank !== "developer" && normalizedStoredRank !== "trainer" && normalizedStoredRank !== "lead" && normalizedStoredRank !== "sim lead" && normalizedStoredRank !== "sim expert")) {
+      window.location.href = "/home";
+    }
+
+    const form = document.getElementById("create-user-form");
+    const createBtn = document.getElementById("create-user-btn");
+    const statusEl = document.getElementById("status");
+    const userCountEl = document.getElementById("user-count");
+    const userListEl = document.getElementById("user-list");
+    const rankSelect = document.getElementById("rank");
+    const rankField = rankSelect.closest(".field");
+    const trainerSelect = document.getElementById("trainer");
+    const trainerField = trainerSelect.closest(".field");
+    let currentUserTrainer = "";
+
+    if (isTrainerOnly) {
+      Array.from(rankSelect.options).forEach((option) => {
+        option.hidden = option.value !== "User";
+      });
+      rankSelect.value = "User";
+      rankField.hidden = true;
+    }
+
+    function setStatus(message, type) {
+      statusEl.textContent = message;
+      statusEl.className = "status" + (type ? " " + type : "");
+    }
+
+    function forceLogoutToLogin() {
+      sessionStorage.removeItem("simExpertUserEmail");
+      sessionStorage.removeItem("simExpertDisplayName");
+      sessionStorage.removeItem("simExpertUserRank");
+      window.location.href = "/";
+    }
+
+    async function parseJson(response) {
+      try {
+        return await response.json();
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function formatDate(value) {
+      if (!value) {
+        return "";
+      }
+
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return "";
+      }
+
+      return date.toLocaleString();
+    }
+
+    function setTrainerOptions(trainers, selectedEmail) {
+      const items = Array.isArray(trainers) ? trainers : [];
+      trainerSelect.innerHTML = "";
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Select a trainer";
+      trainerSelect.appendChild(placeholder);
+
+      items.forEach((trainer) => {
+        const option = document.createElement("option");
+        option.value = trainer.email || "";
+        option.textContent = (trainer.displayName || trainer.email || "") + " (" + (trainer.email || "") + ")";
+        trainerSelect.appendChild(option);
+      });
+
+      trainerSelect.value = selectedEmail || "";
+    }
+
+    async function loadTrainers(preferredTrainerEmail) {
+      try {
+        const response = await fetch("/api/admin/trainers", { cache: "no-store" });
+        const payload = await parseJson(response);
+
+        if (response.status === 401 || response.status === 403) {
+          forceLogoutToLogin();
+          return;
+        }
+
+        if (!response.ok) {
+          setTrainerOptions([], "");
+          return;
+        }
+
+        setTrainerOptions(payload.trainers || [], preferredTrainerEmail || "");
+      } catch (error) {
+        setTrainerOptions([], "");
+      }
+    }
+
+    function renderUsers(payload) {
+      const users = Array.isArray(payload.users) ? payload.users : [];
+      const currentUserEmail = String(payload.currentUserEmail || "").trim().toLowerCase();
+      currentUserTrainer = String(payload.currentUserTrainer || "").trim().toLowerCase();
+
+      if (isTrainerOnly) {
+        loadTrainers(currentUserTrainer || String(payload.currentUserEmail || "").trim().toLowerCase());
+      }
+
+      userListEl.innerHTML = "";
+      userCountEl.textContent = users.length + (users.length === 1 ? " user" : " users");
+
+      if (users.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No users found.";
+        userListEl.appendChild(empty);
+        return;
+      }
+
+      users.forEach((user) => {
+        const isCurrentUser = String(user.email || "").trim().toLowerCase() === currentUserEmail;
+
+        const item = document.createElement("li");
+        item.className = "user-item";
+
+        const main = document.createElement("div");
+        main.className = "user-main";
+
+        const email = document.createElement("p");
+        email.className = "user-email";
+        email.textContent = user.email || "-";
+
+        const name = document.createElement("p");
+        name.className = "user-name";
+        const updatedText = formatDate(user.updatedAt);
+        name.textContent = (user.displayName || "User") + (updatedText ? " | Updated " + updatedText : "");
+
+        main.appendChild(email);
+        main.appendChild(name);
+
+        const meta = document.createElement("div");
+        meta.className = "user-meta";
+
+        const rank = document.createElement("span");
+        rank.className = "rank-pill";
+        rank.textContent = user.rank || "Unassigned";
+        meta.appendChild(rank);
+
+        if (String(user.rank || "") === "User") {
+          const trainer = document.createElement("span");
+          trainer.className = "self-pill";
+          trainer.textContent = user.trainer ? ("Trainer: " + user.trainer) : "Trainer: Unassigned";
+          meta.appendChild(trainer);
+        }
+
+        if (isCurrentUser) {
+          const self = document.createElement("span");
+          self.className = "self-pill";
+          self.textContent = "Current User";
+          meta.appendChild(self);
+        }
+
+        main.appendChild(meta);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "Remove";
+        deleteBtn.disabled = isCurrentUser;
+
+        if (isTrainerOnly) {
+          deleteBtn.hidden = true;
+        } else {
+          deleteBtn.addEventListener("click", () => deleteUser(user.email));
+        }
+
+        item.appendChild(main);
+        item.appendChild(deleteBtn);
+        userListEl.appendChild(item);
+      });
+    }
+
+    async function loadUsers() {
+      try {
+        const response = await fetch("/api/admin/users", { cache: "no-store" });
+        const payload = await parseJson(response);
+
+        if (response.status === 401 || response.status === 403) {
+          forceLogoutToLogin();
+          return;
+        }
+
+        if (!response.ok) {
+          userListEl.innerHTML = "";
+          userCountEl.textContent = "Unable to load users";
+          setStatus(payload.message || "Unable to load users.", "error");
+          return;
+        }
+
+        renderUsers(payload);
+      } catch (error) {
+        userListEl.innerHTML = "";
+        userCountEl.textContent = "Unable to load users";
+        setStatus("Server connection failed.", "error");
+      }
+    }
+
+    async function deleteUser(email) {
+      if (!email) {
+        return;
+      }
+
+      if (!window.confirm("Delete user " + email + "?")) {
+        return;
+      }
+
+      setStatus("Deleting user...", "");
+
+      try {
+        const response = await fetch("/api/admin/users/delete", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email })
+        });
+
+        const payload = await parseJson(response);
+
+        if (response.status === 401 || response.status === 403) {
+          forceLogoutToLogin();
+          return;
+        }
+
+        if (!response.ok) {
+          setStatus(payload.message || "Unable to delete user.", "error");
+          return;
+        }
+
+        setStatus(payload.message || "User deleted successfully.", "success");
+        loadUsers();
+      } catch (error) {
+        setStatus("Server connection failed.", "error");
+      }
+    }
+
+    function updateTrainerFieldVisibility() {
+      const selectedRank = isTrainerOnly ? "User" : String(rankSelect.value || "User");
+      const isUserRank = selectedRank === "User";
+      trainerField.hidden = !isUserRank;
+      trainerSelect.required = isUserRank;
+
+      if (!isUserRank) {
+        trainerSelect.value = "";
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const displayName = form.displayName.value.trim();
+      const email = form.email.value.trim();
+      const password = form.password.value;
+      const rank = isTrainerOnly ? "User" : form.rank.value;
+      const trainer = rank === "User"
+        ? (form.trainer.value || (isTrainerOnly ? storedEmail.toLowerCase() : ""))
+        : "";
+
+      if (!displayName || !email || !password || !rank) {
+        setStatus("Full name, email, password, and rank are required.", "error");
+        return;
+      }
+
+      if (rank === "User" && !trainer) {
+        setStatus("Select a trainer for User accounts.", "error");
+        return;
+      }
+
+      if (password.length < 6) {
+        setStatus("Password must be at least 6 characters.", "error");
+        return;
+      }
+
+      createBtn.disabled = true;
+      setStatus("Creating user...", "");
+
+      try {
+        const response = await fetch("/api/admin/users", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ displayName, email, password, rank, trainer })
+        });
+
+        const payload = await parseJson(response);
+
+        if (response.status === 401 || response.status === 403) {
+          forceLogoutToLogin();
+          return;
+        }
+
+        if (!response.ok) {
+          setStatus(payload.message || "Unable to create user.", "error");
+          return;
+        }
+
+        setStatus(payload.message || "User created successfully.", "success");
+        form.reset();
+
+        if (isTrainerOnly) {
+          rankSelect.value = "User";
+        }
+
+        trainerSelect.value = "";
+        updateTrainerFieldVisibility();
+
+        loadUsers();
+      } catch (error) {
+        setStatus("Server connection failed.", "error");
+      } finally {
+        createBtn.disabled = false;
+      }
+    });
+
+    rankSelect.addEventListener("change", () => {
+      updateTrainerFieldVisibility();
+      const selectedRank = isTrainerOnly ? "User" : rankSelect.value;
+      if (selectedRank === "User") {
+        loadTrainers("");
+      }
+    });
+
+    updateTrainerFieldVisibility();
+
+    loadTrainers(isTrainerOnly ? storedEmail.toLowerCase() : "");
+
+    loadUsers();
+  </script>
+</body>
+</html>

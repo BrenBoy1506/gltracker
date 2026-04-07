@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calorie Tracker</title>
+  <link rel="stylesheet" href="/social-theme.css" />
+  <style>
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1rem;
+    }
+
+    .field {
+      margin-bottom: 0.8rem;
+    }
+
+    .summary {
+      margin-top: 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1rem;
+      background: linear-gradient(180deg, #fffefe, var(--surface-soft));
+    }
+
+    .summary strong {
+      display: block;
+      font-size: 2rem;
+      color: var(--accent-strong);
+    }
+
+    .status {
+      margin-top: 0.7rem;
+    }
+
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .entry {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 0.85rem;
+      background: linear-gradient(180deg, #fffefe, var(--surface-soft));
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.65rem;
+      align-items: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .entry h3 {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .entry p {
+      margin-top: 0.35rem;
+      font-size: 0.88rem;
+    }
+
+    .entry .cal {
+      color: var(--accent-strong);
+      font-weight: 800;
+    }
+
+    .composer-card,
+    .feed-card {
+      min-height: 100%;
+    }
+
+    .top .muted {
+      max-width: 55ch;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card top">
+      <div>
+        <div class="section-kicker">Meal Feed</div>
+        <h1>Calorie Tracker</h1>
+        <p class="muted">Post meals to your private calorie feed, then watch your intake total build through the day.</p>
+      </div>
+      <a class="btn" href="/home">Back</a>
+    </section>
+
+    <section class="grid">
+      <article class="card composer-card">
+        <div class="section-kicker">Compose</div>
+        <h2>Add Entry</h2>
+        <form id="entry-form" novalidate>
+          <div class="field">
+            <label for="entry-date">Date</label>
+            <input id="entry-date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="food">Food / Meal</label>
+            <input id="food" type="text" maxlength="120" required />
+          </div>
+          <div class="field">
+            <label for="calories">Calories</label>
+            <input id="calories" type="number" min="1" step="1" required />
+          </div>
+          <div class="field">
+            <label for="notes">Notes (optional)</label>
+            <input id="notes" type="text" maxlength="200" />
+          </div>
+          <button class="btn" type="submit" id="save-btn">Add</button>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="summary">
+          <strong id="total-calories">0</strong>
+          <span>Total Calories For Selected Date</span>
+          <p class="muted" style="margin-top: 0.5rem;" id="entry-count">0 entries</p>
+        </div>
+      </article>
+
+      <article class="card feed-card">
+        <div class="section-kicker">Feed</div>
+        <h2 id="entries-title">Entries</h2>
+        <p class="muted" style="margin-top: 0.4rem; margin-bottom: 0.8rem;">Newest entries appear first.</p>
+        <ul class="list" id="entries-list"></ul>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const dateInput = document.getElementById("entry-date");
+    const form = document.getElementById("entry-form");
+    const saveBtn = document.getElementById("save-btn");
+    const statusEl = document.getElementById("status");
+    const totalCaloriesEl = document.getElementById("total-calories");
+    const entryCountEl = document.getElementById("entry-count");
+    const entriesListEl = document.getElementById("entries-list");
+    const entriesTitleEl = document.getElementById("entries-title");
+
+    function setStatus(message, isError) {
+      statusEl.textContent = message || "";
+      statusEl.className = "status" + (isError ? " error" : "");
+    }
+
+    function todayDateString() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function formatDateTime(value) {
+      const date = new Date(value || "");
+      if (Number.isNaN(date.getTime())) {
+        return "";
+      }
+      return date.toLocaleString();
+    }
+
+    function renderEntries(payload) {
+      const entries = Array.isArray(payload.entries) ? payload.entries : [];
+      const date = payload.date || dateInput.value || todayDateString();
+      const totalCalories = Number(payload.totalCalories) || 0;
+
+      entriesTitleEl.textContent = "Entries for " + date;
+      totalCaloriesEl.textContent = String(totalCalories);
+      entryCountEl.textContent = entries.length + (entries.length === 1 ? " entry" : " entries");
+      entriesListEl.innerHTML = "";
+
+      if (entries.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No entries for this date yet.";
+        entriesListEl.appendChild(empty);
+        return;
+      }
+
+      entries.forEach((entry) => {
+        const item = document.createElement("li");
+        item.className = "entry";
+
+        const textWrap = document.createElement("div");
+
+        const title = document.createElement("h3");
+        title.textContent = entry.food || "Meal";
+
+        const details = document.createElement("p");
+        details.innerHTML = "<span class='cal'>" + String(entry.calories || 0) + " cal</span>" +
+          (entry.notes ? " | " + entry.notes : "") +
+          (entry.createdAt ? " | " + formatDateTime(entry.createdAt) : "");
+
+        textWrap.appendChild(title);
+        textWrap.appendChild(details);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", () => deleteEntry(entry.id));
+
+        item.appendChild(textWrap);
+        item.appendChild(deleteBtn);
+        entriesListEl.appendChild(item);
+      });
+    }
+
+    async function loadEntries() {
+      const date = dateInput.value || todayDateString();
+
+      try {
+        const response = await fetch("/api/calories/entries?date=" + encodeURIComponent(date), { cache: "no-store" });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            window.location.href = "/";
+            return;
+          }
+          setStatus(payload.message || "Unable to load entries.", true);
+          return;
+        }
+
+        renderEntries(payload);
+      } catch (error) {
+        setStatus("Unable to load entries.", true);
+      }
+    }
+
+    async function deleteEntry(id) {
+      if (!id) {
+        return;
+      }
+
+      if (!window.confirm("Delete this calorie entry?")) {
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/calories/entries/delete", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ id })
+        });
+
+        const payload = await response.json();
+
+        if (!response.ok) {
+          setStatus(payload.message || "Unable to delete entry.", true);
+          return;
+        }
+
+        setStatus("Entry deleted.", false);
+        loadEntries();
+      } catch (error) {
+        setStatus("Unable to delete entry.", true);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const date = dateInput.value || todayDateString();
+      const food = document.getElementById("food").value.trim();
+      const calories = Number(document.getElementById("calories").value);
+      const notes = document.getElementById("notes").value.trim();
+
+      if (!food || !Number.isFinite(calories) || calories <= 0) {
+        setStatus("Food name and calories are required.", true);
+        return;
+      }
+
+      saveBtn.disabled = true;
+      setStatus("Saving entry...", false);
+
+      try {
+        const response = await fetch("/api/calories/entries", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            date,
+            food,
+            calories,
+            notes
+          })
+        });
+
+        const payload = await response.json();
+
+        if (!response.ok) {
+          setStatus(payload.message || "Unable to add entry.", true);
+          return;
+        }
+
+        setStatus("Entry added.", false);
+        form.reset();
+        dateInput.value = date;
+        loadEntries();
+      } catch (error) {
+        setStatus("Unable to add entry.", true);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    dateInput.addEventListener("change", () => {
+      loadEntries();
+    });
+
+    dateInput.value = todayDateString();
+    loadEntries();
+  </script>
+</body>
+</html>

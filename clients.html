@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Clients</title>
+  <link rel="stylesheet" href="/social-theme.css" />
+  <style>
+    .top-actions {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 0.95rem;
+      background: linear-gradient(180deg, #fffefe, var(--surface-soft));
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.8rem;
+      align-items: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .name {
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .email {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .client-card {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .form-grid {
+      margin-top: 0.8rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: 0 0 52px;
+      background: linear-gradient(135deg, var(--accent), #ff8d8d);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(217, 58, 58, 0.16);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.7rem;
+    }
+
+    #add-client-card[hidden] {
+      display: none;
+    }
+
+    .top .muted {
+      max-width: 55ch;
+    }
+
+    @media (max-width: 640px) {
+      .item {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card top">
+      <div>
+        <div class="section-kicker">Community</div>
+        <h1>My Clients</h1>
+        <p class="muted">A people feed for everyone currently assigned to your coaching account.</p>
+        <p class="muted" id="trainer-line">Trainer: -</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn" type="button" id="add-client-btn">Add Client</button>
+        <a class="btn" href="/home">Back</a>
+      </div>
+    </section>
+
+    <section class="card" id="add-client-card" hidden>
+      <div class="section-kicker">Invite</div>
+      <h2>Add Client</h2>
+      <p class="muted">Creates a new user under your trainer account with rank <strong>User</strong>.</p>
+      <form id="add-client-form" novalidate>
+        <div class="form-grid">
+          <div class="field full">
+            <label class="label" for="full-name">Full Name</label>
+            <input id="full-name" name="fullName" type="text" autocomplete="name" required />
+          </div>
+          <div class="field full">
+            <label class="label" for="client-email">Email</label>
+            <input id="client-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label class="label" for="weight">Weight (lbs)</label>
+            <input id="weight" name="weight" type="number" min="1" step="0.01" required />
+          </div>
+          <div class="field">
+            <label class="label" for="height">Height (ft)</label>
+            <input id="height" name="height" type="text" placeholder="e.g., 5'10 or 5.83" required />
+          </div>
+          <div class="field full">
+            <label class="label" for="daily-calories">Daily Calories</label>
+            <input id="daily-calories" name="dailyCalories" type="number" min="1" step="1" required />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn" type="submit" id="save-client-btn">Create Client</button>
+          <button class="ghost-btn" type="button" id="cancel-client-btn">Cancel</button>
+        </div>
+      </form>
+      <p class="status" id="create-status" aria-live="polite" style="margin-top: 0.8rem;"></p>
+    </section>
+
+    <section class="card">
+      <div class="section-kicker">Network</div>
+      <h2 id="count-line">Clients</h2>
+      <p class="muted" style="margin-bottom: 0.8rem;">Clients currently assigned to your trainer account.</p>
+      <ul class="list" id="clients-list"></ul>
+      <p class="status" id="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    const listEl = document.getElementById("clients-list");
+    const statusEl = document.getElementById("status");
+    const countLine = document.getElementById("count-line");
+    const trainerLine = document.getElementById("trainer-line");
+    const addClientBtn = document.getElementById("add-client-btn");
+    const addClientCard = document.getElementById("add-client-card");
+    const addClientForm = document.getElementById("add-client-form");
+    const createStatusEl = document.getElementById("create-status");
+    const saveClientBtn = document.getElementById("save-client-btn");
+    const cancelClientBtn = document.getElementById("cancel-client-btn");
+
+    function setStatus(message, isError) {
+      statusEl.textContent = message || "";
+      statusEl.style.color = isError ? "#ff9f9f" : "#c7b9d5";
+    }
+
+    function parseHeight(input) {
+      const str = String(input || "").trim();
+      if (!str) return null;
+
+      // Try to parse as plain number (decimal feet)
+      const asNumber = Number(str);
+      if (Number.isFinite(asNumber) && asNumber > 0) {
+        return asNumber;
+      }
+
+      // Try to parse as feet'inches format: 5'10, 5' 10, 5 10, etc.
+      const match = str.match(/^(\d+)\s*['"]?\s*(\d+)?/);
+      if (match) {
+        const feet = Number(match[1]);
+        const inches = match[2] ? Number(match[2]) : 0;
+
+        if (!Number.isFinite(feet) || !Number.isFinite(inches)) return null;
+        if (feet < 0 || inches < 0 || inches >= 12) return null;
+
+        return feet + inches / 12;
+      }
+
+      return null;
+    }
+
+    function setCreateStatus(message, isError) {
+      createStatusEl.textContent = message || "";
+      createStatusEl.style.color = isError ? "#ff9f9f" : "#c7b9d5";
+    }
+
+    function toDisplayName(email) {
+      const localPart = (email || "").split("@")[0] || "";
+      const parts = localPart.split(/[._-]+/).filter(Boolean);
+      if (parts.length === 0) {
+        return "User";
+      }
+      return parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
+    }
+
+    function initialsFromName(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) {
+        return "CL";
+      }
+      if (parts.length === 1) {
+        return parts[0].slice(0, 2).toUpperCase();
+      }
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function renderClients(payload) {
+      const clients = Array.isArray(payload.clients) ? payload.clients : [];
+      const trainerEmail = payload.trainer || "";
+      trainerLine.textContent = "Trainer: " + (trainerEmail || "-");
+      countLine.textContent = "Clients (" + clients.length + ")";
+      listEl.innerHTML = "";
+
+      if (clients.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No clients are assigned to your account yet.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      clients.forEach((client) => {
+        const item = document.createElement("li");
+        item.className = "item";
+
+        const left = document.createElement("div");
+        left.className = "client-card";
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = initialsFromName(client.displayName || client.email || "");
+
+        const textWrap = document.createElement("div");
+        const name = document.createElement("p");
+        name.className = "name";
+        name.textContent = client.displayName || toDisplayName(client.email || "");
+
+        const email = document.createElement("p");
+        email.className = "email";
+        email.textContent = client.email || "";
+
+        textWrap.appendChild(name);
+        textWrap.appendChild(email);
+        left.appendChild(avatar);
+        left.appendChild(textWrap);
+
+        const button = document.createElement("a");
+        button.className = "btn";
+        button.textContent = "View Profile";
+        button.href = "/client-profile?email=" + encodeURIComponent(client.email || "");
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "danger-btn";
+        removeButton.type = "button";
+        removeButton.textContent = "Remove";
+        removeButton.addEventListener("click", async () => {
+          const targetId = String(client.id || "").trim();
+          const targetEmail = String(client.email || "").trim();
+          if (!targetId && !targetEmail) {
+            return;
+          }
+
+          if (!window.confirm("Remove client " + targetEmail + "? This also deletes their tracked meals.")) {
+            return;
+          }
+
+          setStatus("Removing client...", false);
+
+          try {
+            const { response, result } = await deleteClient({
+              id: targetId,
+              email: targetEmail
+            });
+
+            if (response.status === 401) {
+              window.location.href = "/";
+              return;
+            }
+
+            if (response.status === 403) {
+              setStatus(result.message || "You cannot remove this client.", true);
+              return;
+            }
+
+            if (!response.ok) {
+              setStatus(result.message || "Unable to remove client.", true);
+              return;
+            }
+
+            setStatus(result.message || "Client removed.", false);
+            loadClients();
+          } catch (error) {
+            setStatus("Unable to remove client.", true);
+          }
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+        actions.appendChild(button);
+        actions.appendChild(removeButton);
+
+        item.appendChild(left);
+        item.appendChild(actions);
+        listEl.appendChild(item);
+      });
+    }
+
+    async function loadClients() {
+      try {
+        const response = await fetch("/api/trainer/clients", { cache: "no-store" });
+        const payload = await response.json();
+
+        if (response.status === 401) {
+          window.location.href = "/";
+          return;
+        }
+
+        if (response.status === 403) {
+          window.location.href = "/home";
+          return;
+        }
+
+        if (!response.ok) {
+          setStatus(payload.message || "Unable to load clients.", true);
+          return;
+        }
+
+        renderClients(payload);
+        setStatus("", false);
+      } catch (error) {
+        setStatus("Unable to load clients.", true);
+      }
+    }
+
+    async function createClient(payload) {
+      const response = await fetch("/api/trainer/clients", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      return { response, result };
+    }
+
+    async function deleteClient(target) {
+      const response = await fetch("/api/trainer/clients/delete", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          id: String(target?.id || "").trim(),
+          email: String(target?.email || "").trim().toLowerCase()
+        })
+      });
+
+      const result = await response.json();
+      return { response, result };
+    }
+
+    addClientBtn.addEventListener("click", () => {
+      addClientCard.hidden = !addClientCard.hidden;
+      if (!addClientCard.hidden) {
+        setCreateStatus("", false);
+      }
+    });
+
+    cancelClientBtn.addEventListener("click", () => {
+      addClientForm.reset();
+      addClientCard.hidden = true;
+      setCreateStatus("", false);
+    });
+
+    addClientForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const displayName = addClientForm.fullName.value.trim();
+      const email = addClientForm.email.value.trim();
+      const weight = Number(addClientForm.weight.value);
+      const height = parseHeight(addClientForm.height.value);
+      const dailyCalories = Number(addClientForm.dailyCalories.value);
+
+      if (!displayName || !email || !Number.isFinite(weight) || !Number.isFinite(height) || !Number.isFinite(dailyCalories)) {
+        setCreateStatus("All fields are required and valid. Height should be in format like 5'10 or 5.83", true);
+        return;
+      }
+
+      saveClientBtn.disabled = true;
+      setCreateStatus("Creating client...", false);
+
+      try {
+        const { response, result } = await createClient({
+          displayName,
+          email,
+          weight,
+          height,
+          dailyCalories
+        });
+
+        if (response.status === 401) {
+          window.location.href = "/";
+          return;
+        }
+
+        if (response.status === 403) {
+          window.location.href = "/home";
+          return;
+        }
+
+        if (!response.ok) {
+          setCreateStatus(result.message || "Unable to create client.", true);
+          return;
+        }
+
+        setCreateStatus((result.message || "Client created.") + " Temporary password: " + (result.temporaryPassword || "-"), false);
+        addClientForm.reset();
+        loadClients();
+      } catch (error) {
+        setCreateStatus("Unable to create client.", true);
+      } finally {
+        saveClientBtn.disabled = false;
+      }
+    });
+
+    loadClients();
+  </script>
+</body>
+</html>
